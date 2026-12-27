@@ -1,0 +1,16 @@
+-- CreateTable
+CREATE TABLE `Match` (
+    `id` VARCHAR(191) NOT NULL,
+    `title` VARCHAR(191) NOT NULL,
+    `teamA` VARCHAR(191) NOT NULL,
+    `teamB` VARCHAR(191) NOT NULL,
+    `teamAShort` VARCHAR(191) NOT NULL,
+    `teamBShort` VARCHAR(191) NOT NULL,
+    `venue` VARCHAR(191) NULL,
+    `status` ENUM('UPCOMING', 'LIVE', 'COMPLETED') NOT NULL DEFAULT 'UPCOMING',
+    `startTime` DATETIME(3) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

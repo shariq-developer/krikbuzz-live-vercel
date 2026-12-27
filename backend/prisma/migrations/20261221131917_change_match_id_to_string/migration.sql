@@ -1,0 +1,2 @@
+-- No operation required.
+-- User.id is already VARCHAR(191) in the initial migration.

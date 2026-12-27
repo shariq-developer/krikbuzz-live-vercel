@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krikbuzz WebSocket Test</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #101820;
+            color: white;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #00e676;
+        }
+
+        #status {
+            padding: 12px;
+            background: #333;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .ball {
+            background: #263238;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #00e676;
+        }
+
+        .wicket {
+            border-left-color: #ff5252;
+        }
+
+        .error {
+            color: #ff5252;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🏏 Krikbuzz Live</h1>
+
+        <div id="status">Connecting...</div>
+
+        <h2>Live Ball Updates</h2>
+        <div id="balls"></div>
+    </div>
+
+    <script>
+        const statusElement = document.getElementById("status");
+        const ballsElement = document.getElementById("balls");
+
+        const ws = new WebSocket(
+            "ws://localhost:5000/ws?matchId=demo&since=0"
+        );
+
+        ws.onopen = () => {
+            statusElement.textContent = "🟢 WebSocket Connected";
+        };
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+
+            if (data.type === "connected") {
+                statusElement.textContent =
+                    `🟢 Connected | Latest sequence: ${data.lastSeq}`;
+                return;
+            }
+
+            if (data.type === "error") {
+                statusElement.textContent = data.message;
+                statusElement.classList.add("error");
+                return;
+            }
+
+            if (data.type === "ball") {
+                const ball = data.ball;
+
+                const card = document.createElement("div");
+
+                card.className = ball.isWicket
+                    ? "ball wicket"
+                    : "ball";
+
+                card.innerHTML = `
+                    <strong>Over ${ball.over}.${ball.ballNumber}</strong>
+                    <p>${ball.batsman} vs ${ball.bowler}</p>
+                    <h3>${ball.isWicket ? "WICKET!" : ball.totalRuns + " RUNS"}</h3>
+                    <p>${ball.commentary}</p>
+                    <small>Sequence: ${ball.seq}</small>
+                `;
+
+                ballsElement.prepend(card);
+            }
+        };
+
+        ws.onerror = () => {
+            statusElement.textContent = "🔴 WebSocket Error";
+        };
+
+        ws.onclose = () => {
+            statusElement.textContent = "🔴 WebSocket Disconnected";
+        };
+    </script>
+</body>
+</html>
